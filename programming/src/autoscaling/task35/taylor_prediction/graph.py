@@ -5,8 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from numpy._typing import NDArray
 
-from .prediction import (calculate_accurate_delay,
-                         calculate_taylor_delay_prediction)
+from .prediction import calculate_accurate_delay, calculate_taylor_delay_prediction
 
 
 def get_taylor_prediciton_errors() -> Tuple[NDArray, NDArray]:

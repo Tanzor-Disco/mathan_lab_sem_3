@@ -1,8 +1,7 @@
 import numpy as np
 from numpy._typing import NDArray
 
-from .partial import (DifferenceMethod, Function, Point,
-                      calculate_partial_derivative)
+from .partial import DifferenceMethod, Function, Point, calculate_partial_derivative
 
 
 def calculate_gradient(

@@ -1,7 +1,6 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-
 from src.autoscaling.task35.constants import Constants353
 
 from .simulation import run_euler_simulation

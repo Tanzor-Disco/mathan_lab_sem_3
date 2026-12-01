@@ -1,5 +1,4 @@
 import numpy as np
-
 from src.autoscaling.task35.constants import Constants354
 from src.autoscaling.task35.euler_simulation import run_euler_simulation
 
