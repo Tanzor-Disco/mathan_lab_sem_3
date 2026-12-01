@@ -2,7 +2,6 @@ from typing import Tuple
 
 import numpy as np
 from numpy._typing import NDArray
-
 from src.autoscaling.task35.constants import Constants353
 
 

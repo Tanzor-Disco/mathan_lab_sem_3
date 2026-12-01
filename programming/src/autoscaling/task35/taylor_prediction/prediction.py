@@ -1,6 +1,5 @@
 import numpy as np
 from numpy._typing import NDArray
-
 from src.autoscaling.task35.constants import Constants352
 from src.autoscaling.task35.derivatives import calculate_partial_derivative
 
