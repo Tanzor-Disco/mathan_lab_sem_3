@@ -3,7 +3,7 @@ from typing import Tuple
 import numpy as np
 from numpy._typing import NDArray
 
-from src.autoscaling.constants import Constants353
+from src.autoscaling.task35.constants import Constants353
 
 
 def run_euler_simulation(
@@ -14,10 +14,10 @@ def run_euler_simulation(
 
     u, c, q = u0, c0, q0
     prev_time = 0
-    q_history = []
-    c_history = []
+    q_history = [q0]
+    c_history = [c0]
 
-    for step in steps:
+    for step in steps[1:]:
         u = q / (q + 1)
         prev_time = step
 

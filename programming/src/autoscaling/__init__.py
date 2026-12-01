@@ -1,1 +1,1 @@
-from .autoscaling import launch_autoscaling_solutions
+from .task35 import launch_autoscaling_solutions

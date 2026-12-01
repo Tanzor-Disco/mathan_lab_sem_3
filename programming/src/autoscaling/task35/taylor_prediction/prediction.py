@@ -1,8 +1,8 @@
 import numpy as np
 from numpy._typing import NDArray
 
-from src.autoscaling.constants import Constants352
-from src.autoscaling.derivatives import calculate_partial_derivative
+from src.autoscaling.task35.constants import Constants352
+from src.autoscaling.task35.derivatives import calculate_partial_derivative
 
 max_amount_per_second = Constants352.mu.value * Constants352.c.value
 TAILOR_START_TRAFFIC_INCREASE = 0.0

@@ -37,6 +37,7 @@ def graph_taylor_prediciton_errors(show_graph: bool):
 
     output = Path("../figures/3_5_2_taylor_prediction.pdf")
     output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(output, bbox_inches="tight")
 
     if show_graph:
         plt.show()

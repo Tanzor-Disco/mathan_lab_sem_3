@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.autoscaling.constants import Constants354
-from src.autoscaling.euler_simulation import run_euler_simulation
+from src.autoscaling.task35.constants import Constants354
+from src.autoscaling.task35.euler_simulation import run_euler_simulation
 
 
 def find_flapping_threshold(u0: float, time_delta: float) -> float:

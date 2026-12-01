@@ -1,0 +1,1 @@
+from .autoscaling import launch_autoscaling_solutions

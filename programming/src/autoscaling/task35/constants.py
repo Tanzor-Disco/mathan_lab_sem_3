@@ -29,10 +29,3 @@ class Constants355(Enum):
     mu2 = 300
     a = 3
     b = 2
-
-
-class Constants36(Enum):
-    mu = Constants351.mu.value
-    lambda0 = Constants351._lambda.value
-    a = Constants355.a.value
-    b = Constants355.b.value
