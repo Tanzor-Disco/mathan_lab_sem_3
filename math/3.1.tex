@@ -1,0 +1,193 @@
+\section{Исследование и оптимизация динамической системы}
+
+\subsection{Равновесие и чувствительность}
+
+\paragraph{3.1.1. Размерности и условие равновесия.}
+
+Уравнения модели:
+
+\begin{equation}\label{eq:model31}
+\dot q=\lambda-\mu c u,\qquad
+\dot c=kc\Bigl(\frac{u}{u_0}-1\Bigr),\qquad u=\frac{q}{1+q}.
+\end{equation}
+
+Размерности:
+
+$[\lambda]=[\mu c u]=\text{запросы/с}$,
+
+$[\dot c]=\text{реплики/с}$,
+
+$[k]=1/\text{с}$,
+
+$u$ и $u/u_0$ безразмерны.
+
+Все члены каждого уравнения согласованы по единицам измерения.
+
+Если $\mu c\le\lambda$, то при любом $q\ge0$ имеем $u<1$, поэтому
+
+\[
+\dot q=\lambda-\mu c u>\lambda-\mu c\ge0,
+\]
+
+то есть очередь не убывает и равновесие $\dot q=0$ невозможно. 
+
+Условие существования равновесия: $\mu c>\lambda$, т.е. положительный запас мощности $s=\mu c-\lambda>0$.
+
+Значение запаса мощности по данным из варианта:
+
+\[
+s=\mu c-\lambda=250\cdot9-2000=250,\qquad
+\rho=\frac{\lambda}{\mu c}=\frac{2000}{2250}\approx0.8889.
+\]
+
+\paragraph{3.1.2. Равновесная очередь и задержка.}
+
+Из $\dot q=0$ получаем $u^*=\frac{\lambda}{\mu c}=\rho$.
+
+Из $u=q/(1+q)$ следует $q^*=u^*/(1-u^*)=\rho/(1-\rho)$.
+
+По закону Литтла $T=q^*/\lambda$:
+\[
+q^*=\frac{\lambda}{\mu c-\lambda}=\frac{\lambda}{s},\qquad
+T=\frac{q^*}{\lambda}=\frac{1}{\mu c-\lambda}=\frac1s.
+\]
+Итак, $T=T(s)$ зависит от параметров только через запас $s=\mu c-\lambda$.
+Численно:
+
+\[
+q^*=\frac{2000}{250}=8,\qquad
+T=\frac{1}{250}=0.004\ \text{с}=4\ \text{мс}.
+\]
+
+\paragraph{3.1.3. Частные производные, дифференциал, касательная плоскость.}
+
+Так как $T=s^{-1}$, $s=\mu c-\lambda$:
+
+\[
+T_\lambda=\frac1{s^2},\qquad
+T_c=-\frac{\mu}{s^2},\qquad
+T_\mu=-\frac{c}{s^2}.
+\]
+
+Дифференциал:
+
+\[
+dT=T_\lambda\,d\lambda+T_c\,dc+T_\mu\,d\mu
+=\frac{d\lambda-\mu\,dc-c\,d\mu}{s^2}.
+\]
+
+Численно при $s=250$, $\mu=250$, $c=9$:
+
+\[
+T_\lambda=1.6\cdot10^{-5},\qquad
+T_c=-4\cdot10^{-3},\qquad
+T_\mu=-1.44\cdot10^{-4}.
+\]
+
+Касательная плоскость к $T(\lambda,c)$ в точке $(\lambda_0,c_0)=(2000,9)$, $T_0=0.004$ с:
+
+\[
+T_{\text{кас}}=0.004+1.6\cdot10^{-5}(\lambda-2000)-4\cdot10^{-3}(c-9).
+\]
+
+В миллисекундах:
+
+\[
+T_{\text{кас}}=4+0.016(\lambda-2000)-4(c-9)\ \text{мс}.
+\]
+
+Она точна в рабочей точке и даёт линейный прогноз при малых отклонениях.
+
+\paragraph{3.1.4. Производная по направлению, направление постоянства, линии уровня.}
+
+Для $\ell=(\Delta\lambda,\Delta c)$:
+
+\[
+D_\ell T=\frac{T_\lambda\Delta\lambda+T_c\Delta c}{\sqrt{\Delta\lambda^2+\Delta c^2}}
+=\frac{\Delta\lambda-\mu\,\Delta c}{s^2\sqrt{\Delta\lambda^2+\Delta c^2}}.
+\]
+
+Для данных варианта ($\Delta\lambda=120$, $\Delta c=0.4$):
+
+\[
+D_\ell T=\frac{120-250\cdot0.4}{250^2\sqrt{120^2+0.4^2}}
+=\frac{20}{62500\cdot120.0007}\approx2.67\cdot10^{-6}\ \text{с/ед.}
+\]
+
+Положительное значение — задержка локально возрастает вдоль этого направления.
+
+Нулевое изменение: $D_\ell T=0\iff\Delta\lambda-\mu\Delta c=0$, т.е. $\ell\parallel(\mu,1)=(250,1)$.
+
+Вдоль прямой $\lambda=\lambda_0+\mu t$, $c=c_0+t$ запас
+$s=\mu(c_0+t)-(\lambda_0+\mu t)=s_0$ постоянен, поэтому $T=1/s_0=4$ мс \emph{точно}.
+Это доказывает постоянство $T$ вдоль направления $(\mu,1)$.
+
+Линии уровня $T=\text{const}$ задаются уравнением
+
+\[
+\mu c-\lambda=\frac1T \quad\Longleftrightarrow\quad
+c=\frac{\lambda+1/T}{\mu}.
+\]
+
+Это параллельные прямые с наклоном $dc/d\lambda=1/\mu=1/250$.
+
+Для $T=2,3,4,5,6$ мс строятся прямые $c=(\lambda+1000/T)/250$; рабочая точка $(2000,9)$ лежит на линии $T=4$ мс.
+
+\paragraph{3.1.5. Градиент и эластичности.}
+
+\[
+\operatorname{grad}T=(T_\lambda,T_c)=(1.6\cdot10^{-5},\,-4.0\cdot10^{-3}).
+\]
+
+\[
+E_\lambda=\frac{\lambda}{T}T_\lambda=\frac{\lambda}{s}=\frac{2000}{250}=8,\qquad
+E_c=\frac{c}{T}T_c=-\frac{\mu c}{s}=-\frac{2250}{250}=-9.
+\]
+
+Вывод: рост трафика на 1\% увеличивает задержку примерно на 8\%, рост ресурса на 1\% уменьшает её примерно на 9\%. Ресурс влияет немного сильнее ($|E_c|>|E_\lambda|$); знаки отражают противоположное направление влияния.
+
+\paragraph{3.1.6*. Худший сценарий (метод Лагранжа).}
+
+\[
+F(\alpha,\gamma)=E_\lambda\alpha+E_c\gamma=8\alpha-9\gamma,\qquad
+\alpha^2+\gamma^2=\delta^2,\quad\delta=0.02.
+\]
+
+Функция Лагранжа $L=8\alpha-9\gamma-\vartheta(\alpha^2+\gamma^2-\delta^2)$. Условия:
+
+\[
+8-2\vartheta\alpha=0,\quad -9-2\vartheta\gamma=0,\quad
+\alpha^2+\gamma^2=\delta^2.
+\]
+
+Отсюда $\alpha=8/(2\vartheta)$, $\gamma=-9/(2\vartheta)$ и
+$\vartheta=\pm\sqrt{145}/(2\delta)$.
+
+Максимум $F$ достигается при $\vartheta>0$:
+
+\[
+\alpha=\frac{8\delta}{\sqrt{145}}\approx0.01329,\qquad
+\gamma=-\frac{9\delta}{\sqrt{145}}\approx-0.01495.
+\]
+
+Линейный прогноз:
+
+\[
+\frac{\Delta T}{T}\approx E_\lambda\alpha+E_c\gamma=\delta\sqrt{145}\approx0.2408,
+\qquad
+T_{\text{пр}}=0.004\cdot1.2408\approx4.96\ \text{мс}.
+\]
+
+Точные новые параметры:
+
+\[
+\lambda'=2000(1+\alpha)\approx2026.58,\qquad
+c'=9(1+\gamma)\approx8.8655,
+\]
+
+\[
+T_{\text{точн}}=\frac1{250\cdot8.8655-2026.58}
+=\frac1{189.80}\approx0.005269\ \text{с}\approx5.27\ \text{мс}.
+\]
+
+Линейный прогноз (4.96 мс) занижает точное значение (5.27 мс); порядок верен, но нелинейность при отклонении $\sim1.5\%$ уже заметна.
