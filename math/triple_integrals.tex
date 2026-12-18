@@ -1,0 +1,370 @@
+% Пакеты шаблона: amsmath, graphicx, array. Рисунки создаёт src.triple_integrals.experiments.
+\clearpage
+\section{Тройные интегралы и замена координат}
+\begingroup
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.2}
+Для варианта 8 заданы $a=1$, $b=2$, $c=3$, $\alpha=-\pi/3$, $R=3$, $H=2$.
+Для каждой области выберем координаты с постоянными пределами, вычислим
+интеграл аналитически и проверим точность метода средних прямоугольников.
+
+\subsection{Поворот декартовых координат}
+Требуется найти $I_1=\iiint_{\Omega_1}(x^2+y^2+z^2)\,dx\,dy\,dz$, где
+\[
+ 0\le \frac{x-\sqrt3\,y}{2}\le1,\qquad
+ 0\le \frac{\sqrt3\,x+y}{2}\le2,\qquad 0\le z\le3.
+\]
+Положим $u=x\cos\alpha+y\sin\alpha$, $v=-x\sin\alpha+y\cos\alpha$, $w=z$.
+
+В новых координатах область имеет вид $[0,1]\times[0,2]\times[0,3]$.
+Оси идут вдоль рёбер (рис.~\ref{fig:ti1}).
+\begin{figure}[!ht]
+\centering
+\includegraphics[height=5.35cm]{figures/triple_1_domain.pdf}
+\caption{Параллелепипед в исходных осях и в осях, повёрнутых на $-\pi/3$.}
+\label{fig:ti1}
+\end{figure}
+
+\textbf{Обратная замена и якобиан.} Поскольку $\cos\alpha=1/2$ и
+$\sin\alpha=-\sqrt3/2$, имеем
+\[
+ x=u\cos\alpha-v\sin\alpha=\frac{u+\sqrt3\,v}{2},\quad
+ y=u\sin\alpha+v\cos\alpha=\frac{-\sqrt3\,u+v}{2},\quad z=w.
+\]
+\[
+ D\Psi=\begin{pmatrix}1/2&\sqrt3/2&0\\-\sqrt3/2&1/2&0\\0&0&1\end{pmatrix},
+ \qquad \det D\Psi=\frac14+\frac34=1.
+\]
+При раскрытии скобок смешанные члены сокращаются:
+\[
+ x^2+y^2+z^2=\frac{(u+\sqrt3\,v)^2+(-\sqrt3\,u+v)^2}{4}+w^2=u^2+v^2+w^2.
+\]
+\textbf{Аналитическое вычисление.} С учётом $|\det D\Psi|=1$ получаем
+\[
+\begin{aligned}
+ I_1&=\int_0^1\int_0^2\int_0^3(u^2+v^2+w^2)\cdot1\,dw\,dv\,du\\
+ &=\int_0^1\int_0^2\left[(u^2+v^2)w+\frac{w^3}{3}\right]_0^3dv\,du
+ =\int_0^1\int_0^2(3u^2+3v^2+9)\,dv\,du\\
+ &=\int_0^1[3u^2v+v^3+9v]_0^2\,du
+ =\int_0^1(6u^2+26)\,du=[2u^3+26u]_0^1=\boxed{28}.
+\end{aligned}
+\]
+
+\clearpage
+\subsubsection*{Параллелепипед. Численное решение и проверка}
+Во всех трёх задачах делим каждый интервал $[0,L_j]$ на $n$ равных частей.
+Пусть $h_j=L_j/n$, $t_{j,i}=(i+1/2)h_j$. В центре каждой ячейки вычисляем
+$g=(f\circ\Psi)|\det D\Psi|$. Складываем вклады всех $n^3$ ячеек:
+\[
+ I_n=h_1h_2h_3\sum_{i,j,k=0}^{n-1}g(t_{1,i},t_{2,j},t_{3,k}).
+\]
+Шаги сетки равны $(1/n,2/n,3/n)$ по осям $u,v,w$. При $n=8$ первая ячейка
+имеет центр $(1,2,3)/16$ и даёт вклад $(14/256)\cdot(6/512)$.
+
+
+Для $n=8,16,32,64$ вызываем функцию \verb|rotation(1, 2, 3, n)|.
+
+\textbf{Проверка объёма.} Вызов \verb|rotation(1, 2, 3, n, volume=True)|
+заменяет исходную функцию единицей. Геометрическая формула даёт тот же ответ:
+\[
+ V_1=\iiint_{\Omega_1}1\,dx\,dy\,dz
+ =\int_0^1\int_0^2\int_0^3 1\,dw\,dv\,du=1\cdot2\cdot3=abc=6.
+\]
+В табл.~\ref{tab:ti1} и далее $h=1/n$, $\Delta I=|I_n-I|$, $\delta I=\Delta I/|I|$.
+Ошибки объёма вычисляем так же. Относительные ошибки даны в долях.
+До округления находим ошибки, затем показываем ответы с десятью знаками
+после запятой, ненулевые ошибки с шестью значащими цифрами.
+\begin{table}[!ht]
+\centering
+\caption{Параллелепипед. Метод средних прямоугольников, $h=1/n$.}
+\label{tab:ti1}
+\small\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\hline
+$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+8 & $1/8$ & $27{,}8906250000$ & $1{,}09375\cdot10^{-1}$ & $3{,}90625\cdot10^{-3}$ & $6{,}0000000000$ & $0$ & $0$\\
+16 & $1/16$ & $27{,}9726562500$ & $2{,}73438\cdot10^{-2}$ & $9{,}76562\cdot10^{-4}$ & $6{,}0000000000$ & $0$ & $0$\\
+32 & $1/32$ & $27{,}9931640625$ & $6{,}83594\cdot10^{-3}$ & $2{,}44141\cdot10^{-4}$ & $6{,}0000000000$ & $0$ & $0$\\
+64 & $1/64$ & $27{,}9982910156$ & $1{,}70898\cdot10^{-3}$ & $6{,}10352\cdot10^{-5}$ & $6{,}0000000000$ & $0$ & $0$\\
+\hline
+\end{tabular*}
+\end{table}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.84\linewidth]{figures/triple_1_error.pdf}
+\caption{Параллелепипед. Абсолютная ошибка интеграла в зависимости от шага.}
+\label{fig:tie1}
+\end{figure}
+
+\textbf{Вывод.} При удвоении $n$ ошибка уменьшается ровно в четыре раза
+(рис.~\ref{fig:tie1}, обе шкалы логарифмические). Для квадрата переменной
+среднее по отрезку длины $s$ превышает квадрат середины на $s^2/12$.
+Поэтому $I_1-I_n=6(h_u^2+h_v^2+h_w^2)/12=7/n^2$.
+Объём вычисляется точно на любой сетке, поскольку интегрируем константу.
+
+\clearpage
+\subsection{Цилиндрические координаты}
+Вычислим
+\[
+ I_2=\iiint_{\Omega_2}(1+x^2+y^2+z)\,dx\,dy\,dz,\qquad
+ \Omega_2=\{x^2+y^2\le9,\ y\ge0,\ 0\le z\le2\}.
+\]
+Горизонтальное сечение при любой высоте представляет собой полукруг
+(рис.~\ref{fig:ti2}). В цилиндрических координатах граница боковой поверхности
+задаётся одним условием $r=3$, а сумма $x^2+y^2$ равна $r^2$.
+\begin{figure}[!ht]
+\centering
+\includegraphics[height=5.65cm]{figures/triple_2_domain.pdf}
+\caption{Половина цилиндра радиуса 3 и высоты 2 при $y\ge0$.}
+\label{fig:ti2}
+\end{figure}
+
+\textbf{Замена координат и пределы.} Положим
+\[
+ x=r\cos\theta,\qquad y=r\sin\theta,\qquad z=z.
+\]
+Расстояние от оси $z$ меняется от 0 до 3. Из $y\ge0$ следует
+$\sin\theta\ge0$ при $r>0$, поэтому достаточно половины оборота.
+Высота не зависит от $r$ и $\theta$. Итак,
+\[
+ 0\le r\le3,\qquad 0\le\theta\le\pi,\qquad 0\le z\le2.
+\]
+\textbf{Якобиан.} Раскладываем определитель по третьей строке:
+\[
+ D\Psi=\begin{pmatrix}
+ \cos\theta&-r\sin\theta&0\\
+ \sin\theta&r\cos\theta&0\\0&0&1
+ \end{pmatrix},\qquad
+ \det D\Psi=r\cos^2\theta+r\sin^2\theta=r.
+\]
+Так как $r\ge0$, получаем $|\det D\Psi|=r$, а $g(r,\theta,z)=(1+r^2+z)r$.
+
+\textbf{Аналитическое вычисление.} Сначала интегрируем по высоте:
+\[
+\begin{aligned}
+ I_2&=\int_0^\pi\int_0^3\int_0^2 (1+r^2+z)r\,dz\,dr\,d\theta\\
+ &=\int_0^\pi\int_0^3 r\left[(1+r^2)z+\frac{z^2}{2}\right]_0^2 dr\,d\theta
+ =\int_0^\pi\int_0^3(4r+2r^3)\,dr\,d\theta\\
+ &=\int_0^\pi\left[2r^2+\frac{r^4}{2}\right]_0^3 d\theta
+ =\left(18+\frac{81}{2}\right)\pi
+ =\boxed{\frac{117\pi}{2}}\approx183{,}7831702350.
+\end{aligned}
+\]
+
+\clearpage
+\subsubsection*{Полуцилиндр. Численное решение и проверка}
+Для $n=8,16,32,64$ вызываем \verb|cylinder(3, 2, n)|. Шаги по радиусу,
+углу и высоте и координаты центров ячеек имеют вид
+\[
+ h_r=\frac3n,\quad h_\theta=\frac{\pi}{n},\quad h_z=\frac2n,\qquad
+ r_i=(i+\tfrac12)h_r,\quad \theta_j=(j+\tfrac12)h_\theta,\quad z_k=(k+\tfrac12)h_z.
+\]
+Функция $g$ одинакова во всех угловых слоях. В программе суммируем
+по всем трём индексам методом средних прямоугольников:
+\[
+ I_n=h_rh_\theta h_z\sum_{i,j,k=0}^{n-1}(1+r_i^2+z_k)r_i.
+\]
+
+\textbf{Проверка объёма.} При вызове \verb|cylinder(3, 2, n, volume=True)|
+сохраняем множитель $r$. Получаем половину объёма целого цилиндра:
+\[
+ V_2=\iiint_{\Omega_2}1\,dx\,dy\,dz
+ =\int_0^\pi\int_0^3\int_0^2 r\,dz\,dr\,d\theta
+ =\pi\int_0^3 2r\,dr=9\pi=\frac{\pi R^2H}{2}\approx28{,}2743338823.
+\]
+Сравнение с точными значениями приведено в табл.~\ref{tab:ti2}.
+\begin{table}[!ht]
+\centering
+\caption{Полуцилиндр. Метод средних прямоугольников, $h=1/n$.}
+\label{tab:ti2}
+\small\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\hline
+$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+8 & $1/8$ & $182{,}7891506845$ & $9{,}94020\cdot10^{-1}$ & $5{,}40865\cdot10^{-3}$ & $28{,}2743338823$ & $0$ & $0$\\
+16 & $1/16$ & $183{,}5346653474$ & $2{,}48505\cdot10^{-1}$ & $1{,}35216\cdot10^{-3}$ & $28{,}2743338823$ & $0$ & $0$\\
+32 & $1/32$ & $183{,}7210440131$ & $6{,}21262\cdot10^{-2}$ & $3{,}38041\cdot10^{-4}$ & $28{,}2743338823$ & $0$ & $0$\\
+64 & $1/64$ & $183{,}7676386795$ & $1{,}55316\cdot10^{-2}$ & $8{,}45102\cdot10^{-5}$ & $28{,}2743338823$ & $0$ & $0$\\
+\hline
+\end{tabular*}
+\end{table}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.86\linewidth]{figures/triple_2_error.pdf}
+\caption{Полуцилиндр. Зависимость $\Delta I$ от $h$ в логарифмических шкалах.}
+\label{fig:tie2}
+\end{figure}
+
+\textbf{Вывод.} Для объёма функция $r$ линейна, поэтому её среднее
+по каждой ячейке равно значению в центре. В основном интеграле
+погрешность даёт только слагаемое $r^3$. На отрезке длины $h_r$ с серединой
+$r_i$ среднее куба равно $r_i^3+r_i h_r^2/4$. Отсюда
+\[
+ I_2-I_n=\frac{h_r^2}{4}\iiint_{\Omega_2}1\,dx\,dy\,dz
+ =\frac{81\pi}{4n^2}.
+\]
+На рис.~\ref{fig:tie2} виден второй порядок сходимости. При переходе от
+$n=8$ к $n=64$ ошибка уменьшилась в $8^2=64$ раза, с $0{,}99402$ до $0{,}01553$.
+
+\clearpage
+\subsection{Сферические координаты}
+Вычислим
+\[
+ I_3=\iiint_{\Omega_3}z^2\,dx\,dy\,dz,\qquad
+ \Omega_3=\{x^2+y^2+z^2\le9,\ z\ge0\}.
+\]
+Область ограничена сферой и плоскостью экватора (рис.~\ref{fig:ti3}).
+Удобно задать положение точки расстоянием до начала координат и двумя углами.
+\begin{figure}[!ht]
+\centering
+\includegraphics[height=5.35cm]{figures/triple_3_domain.pdf}
+\caption{Верхний полушар радиуса 3 с основанием в плоскости $z=0$.}
+\label{fig:ti3}
+\end{figure}
+
+\textbf{Замена координат и пределы.} Пусть $\varphi$ отсчитывается от
+положительного направления оси $z$, а $\theta$ --- от оси $x$ в плоскости $xy$:
+\[
+ x=r\sin\varphi\cos\theta,\qquad y=r\sin\varphi\sin\theta,\qquad z=r\cos\varphi.
+\]
+Радиус не превышает 3. Вокруг оси $z$ совершаем полный оборот, а условие
+$z\ge0$ ограничивает полярный угол экватором. Поэтому
+\[
+ 0\le r\le3,\qquad 0\le\theta\le2\pi,\qquad 0\le\varphi\le\pi/2.
+\]
+\textbf{Якобиан.} Столбцы матрицы соответствуют порядку $(r,\theta,\varphi)$:
+\[
+ D\Psi=\begin{pmatrix}
+ \sin\varphi\cos\theta&-r\sin\varphi\sin\theta&r\cos\varphi\cos\theta\\
+ \sin\varphi\sin\theta&r\sin\varphi\cos\theta&r\cos\varphi\sin\theta\\
+ \cos\varphi&0&-r\sin\varphi
+ \end{pmatrix}.
+\]
+Раскрывая определитель по последней строке и используя
+$\sin^2\theta+\cos^2\theta=1$, находим
+\[
+ \det D\Psi=-r^2\sin\varphi\cos^2\varphi-r^2\sin^3\varphi=-r^2\sin\varphi,
+ \qquad |\det D\Psi|=r^2\sin\varphi.
+\]
+\textbf{Аналитическое вычисление.} Подставим $z^2=r^2\cos^2\varphi$.
+В угловом интеграле используем $t=\cos\varphi$, $dt=-\sin\varphi\,d\varphi$:
+\[
+\begin{aligned}
+ I_3&=\int_0^{2\pi}\int_0^{\pi/2}\int_0^3
+ r^4\cos^2\varphi\sin\varphi\,dr\,d\varphi\,d\theta\\
+ &=\left[\frac{r^5}{5}\right]_0^3\int_0^{2\pi}\int_0^1t^2\,dt\,d\theta
+ =\frac{243}{5}\cdot\frac13\cdot2\pi
+ =\boxed{\frac{162\pi}{5}}\approx101{,}7876019763.
+\end{aligned}
+\]
+
+\clearpage
+\subsubsection*{Полушар. Численное решение и проверка}
+Вызов \verb|hemisphere(3, n)| вычисляет интеграл методом средних
+прямоугольников для $n=8,16,32,64$. Для каждой сетки берём шаги
+\[
+ h_r=\frac3n,\qquad h_\theta=\frac{2\pi}{n},\qquad h_\varphi=\frac{\pi}{2n}.
+\]
+Для $r_i=(i+1/2)h_r$, $\theta_j=(j+1/2)h_\theta$ и $\varphi_k=(k+1/2)h_\varphi$
+формула принимает вид
+\[
+ I_n=h_rh_\theta h_\varphi\sum_{i,j,k=0}^{n-1}
+ r_i^4\cos^2\varphi_k\sin\varphi_k.
+\]
+\textbf{Проверка объёма.} Вызов \verb|hemisphere(3, n, volume=True)|
+вычисляет сумму для функции $r^2\sin\varphi$. Сравним с геометрическим объёмом:
+\[
+\begin{aligned}
+ V_3&=\iiint_{\Omega_3}1\,dx\,dy\,dz
+ =\int_0^{2\pi}\int_0^{\pi/2}\int_0^3r^2\sin\varphi\,dr\,d\varphi\,d\theta\\
+ &=2\pi\left[-\cos\varphi\right]_0^{\pi/2}\left[\frac{r^3}3\right]_0^3
+ =18\pi=\frac{2\pi R^3}{3}\approx56{,}5486677646.
+\end{aligned}
+\]
+В табл.~\ref{tab:ti3} приведены результаты обеих серий вычислений.
+\begin{table}[!ht]
+\centering
+\caption{Полушар. Метод средних прямоугольников, $h=1/n$.}
+\label{tab:ti3}
+\small\setlength{\tabcolsep}{2.7pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
+\hline
+$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+8 & $1/8$ & $100{,}9538709594$ & $8{,}33731\cdot10^{-1}$ & $8{,}19089\cdot10^{-3}$ & $56{,}4183602433$ & $1{,}30308\cdot10^{-1}$ & $2{,}30434\cdot10^{-3}$\\
+16 & $1/16$ & $101{,}5789630205$ & $2{,}08639\cdot10^{-1}$ & $2{,}04975\cdot10^{-3}$ & $56{,}5161383336$ & $3{,}25294\cdot10^{-2}$ & $5{,}75247\cdot10^{-4}$\\
+32 & $1/32$ & $101{,}7354293649$ & $5{,}21726\cdot10^{-2}$ & $5{,}12564\cdot10^{-4}$ & $56{,}5405383692$ & $8{,}12940\cdot10^{-3}$ & $1{,}43759\cdot10^{-4}$\\
+64 & $1/64$ & $101{,}7745580192$ & $1{,}30440\cdot10^{-2}$ & $1{,}28149\cdot10^{-4}$ & $56{,}5466356009$ & $2{,}03216\cdot10^{-3}$ & $3{,}59365\cdot10^{-5}$\\
+\hline
+\end{tabular*}
+\end{table}
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.86\linewidth]{figures/triple_3_error.pdf}
+\caption{Полушар. Зависимость $\Delta I$ от $h$ в логарифмических шкалах.}
+\label{fig:tie3}
+\end{figure}
+
+\textbf{Вывод.} Якобиан нелинеен по $r$ и $\varphi$, поэтому даже для объёма
+остаётся погрешность. С ростом $n$ от 8 до 64 она уменьшилась с $0{,}130308$
+до $0{,}00203216$. Для основного интеграла оценка порядка
+$p=\log_2(\Delta I_n/\Delta I_{2n})$ на трёх парах сеток равна
+$1{,}99857$, $1{,}99964$ и $1{,}99991$. Это согласуется с наклоном линии
+на рис.~\ref{fig:tie3} и подтверждает второй порядок на выбранных сетках.
+
+\clearpage
+\subsubsection*{Проверка реализации раздела 2}
+Для воспроизведения расчётов использованы macOS 26.7.1, Python 3.12.14,
+NumPy 2.5.5 и Matplotlib 3.11.2. В командном репозитории из каталога \verb|programming/| можно
+запустить \verb|python -m src.main| и выбрать пункт \verb|2|. Прямая команда
+для запуска только этого раздела:
+\begin{center}
+\verb|python -m src.triple_integrals.experiments|
+\end{center}
+В модуле \verb|solution.py| функция \verb|midpoint| вычисляет сумму
+значений в центрах ячеек и умножает её на объём ячейки в новых координатах.
+В модуле \verb|experiments.py| функция \verb|run_section_2()| задаёт параметры
+варианта и запускает три серии опытов. Для каждой задачи программа печатает
+таблицу и сохраняет в каталоге \verb|figures/| рисунок области и график ошибки.
+
+\textbf{Что проверяем.} В каждой задаче сравниваем с точным ответом
+как основной интеграл, так и интеграл от единицы. В табл.~\ref{tab:ticheck}
+указаны расхождения на самой мелкой сетке из $64^3=262\,144$ ячеек.
+Все шесть проверок выполняются за один запуск.
+\begin{table}[!ht]
+\centering
+\caption{Результаты проверки при $n=64$. Команда запускается из \texttt{programming/}.}
+\label{tab:ticheck}
+\small
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}llll@{}}
+\hline
+Задача & Команда запуска & Проверяемая величина & Результат проверки\\\hline
+2.1 & \verb|python -m src.main|, 2 & $I_1=28$ & $\Delta I=1{,}70898\cdot10^{-3}$\\
+2.1 & \verb|python -m src.main|, 2 & $V_1=6$ & $\Delta V=0$\\
+2.2 & \verb|python -m src.main|, 2 & $I_2=117\pi/2$ & $\Delta I=1{,}55316\cdot10^{-2}$\\
+2.2 & \verb|python -m src.main|, 2 & $V_2=9\pi$ & $\Delta V=0$\\
+2.3 & \verb|python -m src.main|, 2 & $I_3=162\pi/5$ & $\Delta I=1{,}30440\cdot10^{-2}$\\
+2.3 & \verb|python -m src.main|, 2 & $V_3=18\pi$ & $\Delta V=2{,}03216\cdot10^{-3}$\\\hline
+\end{tabular}
+\end{table}
+
+\textbf{Сопоставление результатов.} При $n=64$ наибольшая абсолютная
+ошибка получена для полуцилиндра ($0{,}01553$), а наибольшая относительная
+ошибка --- для полушара ($0{,}01281\,\%$). Различие объясняется масштабом
+самих интегралов. Во всех трёх задачах метод дал приближения снизу.
+
+Проверка объёма помогает выявить ошибку в пределах или в якобиане.
+Например, при пропуске множителя $r$ в задаче 2.2 интеграл от единицы
+дал бы $3\cdot\pi\cdot2=6\pi$ вместо $9\pi$. Точное совпадение объёмов
+само по себе не проверяет преобразование исходной функции. Поэтому
+дополнительно сопоставлены значения основных интегралов на четырёх сетках.
+
+\textbf{Итог.} В первых двух задачах зависимость ошибки от $1/n^2$
+получена аналитически. Для полушара второй порядок установлен численно
+на исследованных сетках. При удвоении числа разбиений по каждой оси число
+ячеек возрастает в восемь раз, а абсолютная ошибка интеграла уменьшается
+примерно в четыре раза.
+\endgroup
