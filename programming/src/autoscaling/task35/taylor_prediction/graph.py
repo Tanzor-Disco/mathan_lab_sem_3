@@ -1,45 +1,46 @@
 from pathlib import Path
-from typing import Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
-from numpy._typing import NDArray
 
-from .prediction import calculate_accurate_delay, calculate_taylor_delay_prediction
+from .prediction import (
+    RESERVE,
+    calculate_accurate_delay,
+    calculate_taylor_delay_prediction,
+)
 
 
-def get_taylor_prediciton_errors() -> Tuple[NDArray, NDArray]:
-    errors = []
-    steps = np.linspace(0.0, 249.9, 500)
-    for step in steps:
-        point = np.array([step])
-        error = abs(
-            calculate_accurate_delay(point) - calculate_taylor_delay_prediction(point)
-        )
-        errors.append(error)
-
-    return steps, np.array(errors)
+def get_taylor_prediciton_errors(order: int = 1):
+    steps = np.linspace(0.0, RESERVE - 0.1, 500)
+    point = steps[None, :]
+    return steps, np.abs(
+        calculate_accurate_delay(point)
+        - calculate_taylor_delay_prediction(point, order)
+    )
 
 
 def graph_taylor_prediciton_errors(show_graph: bool):
-    steps, errors = get_taylor_prediciton_errors()
-
-    fig, ax = plt.subplots()
-    ax.plot(steps, errors * 1000, label="Прогноз Тейлора первого порядка")
-    ax.set_yscale("symlog", linthresh=0.1)
-    ax.grid(True, which="both", alpha=0.3)
-    ax.set_xlabel("Прирост трафика h, запросов/с")
-    ax.set_ylabel("Абсолютная ошибка, мс")
+    fig, ax = plt.subplots(figsize=(7, 3.9), layout="constrained")
+    point = np.array([RESERVE / 2])
+    for order in (1, 2, 3):
+        steps, errors = get_taylor_prediciton_errors(order)
+        ax.plot(steps, errors * 1000, label=f"Порядок {order}")
+        prediction = calculate_taylor_delay_prediction(point, order)
+        error = abs(prediction - calculate_accurate_delay(point))
+        print(
+            f"3.5.2. h={point[0]:g}, P{order}={prediction*1000:g} мс, ошибка {error*1000:g} мс"
+        )
+    ax.axvline(point[0], color="0.45", ls=":", label="h = s/2")
+    ax.set_yscale("symlog", linthresh=0.01)
+    ax.set(xlabel="Прирост трафика h, запросов/с", ylabel="Абсолютная ошибка, мс")
     ax.grid(alpha=0.3)
     ax.legend()
-    fig.tight_layout()
-
     output = Path("../figures/3_5_2_taylor_prediction.pdf")
     output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, bbox_inches="tight")
-
     if show_graph:
         plt.show()
+    plt.close(fig)
 
 
 if __name__ == "__main__":

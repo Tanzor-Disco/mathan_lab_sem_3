@@ -30,3 +30,24 @@ def run_euler_simulation(
         q_history.append(q)
         c_history.append(c)
     return steps, np.array(q_history), np.array(c_history)
+
+
+def stability_boundary(u0, k, left=0.0126, right=0.013, tol=1e-10):
+    """Ищем границу роста быстрой моды около равновесия для варианта 8."""
+    q_eq = u0 / (1 - u0)
+    c_eq = Constants353._lambda.value / (Constants353.mu.value * u0)
+
+    def grows(dt):
+        _, q, _ = run_euler_simulation(c_eq, q_eq + 1e-5, u0, k, dt, 100)
+        # Сравниваем две соседние амплитуды за полный цикл смены знака.
+        return abs(q[-1] - q[-2]) >= abs(q[-3] - q[-4])
+
+    if not 0 < left < right or tol <= 0 or grows(left) or not grows(right):
+        raise ValueError("Нужен интервал перехода от затухания к росту")
+    while right - left > tol:
+        mid = (left + right) / 2
+        if grows(mid):
+            right = mid
+        else:
+            left = mid
+    return (left + right) / 2

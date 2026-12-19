@@ -3,7 +3,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .constants import DELAY, DURATION, TIME_DELTA
+from .constants import DELAY, DURATION, SPIKE_START, TIME_DELTA
 from .optimization import gradient_descent
 from .simulation import calculate_mean_cost, run_euler_simulation, traffic
 
@@ -74,25 +74,32 @@ def graph_realistic_conditions(show_graph: bool):
     fig.tight_layout()
     fig.savefig(output / "3_6_cost_contours.pdf", bbox_inches="tight")
 
-    fig, axes = plt.subplots(3, 1, sharex=True, figsize=(9, 8))
-    for label, point in (("Аналитические настройки", initial), ("После спуска", found)):
-        times, queue, replicas, _ = run_euler_simulation(*point)
-        axes[1].plot(times / 3600, queue, label=label)
-        axes[2].plot(times / 3600, replicas, label=label)
-    axes[0].plot(times / 3600, traffic(times))
-    axes[0].set_ylabel("λ(t), запросов/с")
-    axes[1].set_ylabel("Очередь q")
-    axes[2].set(ylabel="Ресурс c, реплик", xlabel="Время, ч")
-    axes[0].set_title("3.6. Суточный трафик, очередь и ресурс")
-    for ax in axes:
-        ax.grid(alpha=0.3)
-    axes[1].legend()
-    axes[2].legend()
-    fig.tight_layout()
-    fig.savefig(output / "3_6_trajectories.pdf", bbox_inches="tight")
+    plot_trajectories(initial, found, output)
 
     if show_graph:
         plt.show()
     else:
         plt.close("all")
     return history, costs
+
+
+def plot_trajectories(initial, found, output):
+    fig, axes = plt.subplots(3, 1, figsize=(8, 7), layout="constrained")
+    for label, point in (("Аналитические настройки", initial), ("После спуска", found)):
+        # На суточном графике шаг в секунду скрывает переход после скачка.
+        times, queue, replicas, _ = run_euler_simulation(*point, sample_interval=0.02)
+        window = (times >= SPIKE_START - 0.04) & (times <= SPIKE_START + 0.5)
+        axes[1].plot(times[window] - SPIKE_START, queue[window], ".-", label=label)
+        axes[2].plot(times[::50] / 3600, replicas[::50], label=label)
+        print(
+            f"{label}: максимум очереди на отрезке всплеска при выборке 0.02 с — {queue[window].max():.6f}"
+        )
+    axes[0].plot(times[::50] / 3600, traffic(times[::50]))
+    axes[0].set(xlabel="Время, ч", ylabel="λ(t), запросов/с")
+    axes[1].set(xlabel="Время от начала всплеска, с", ylabel="Очередь q, запросов")
+    axes[2].set(ylabel="Ресурс c, реплик", xlabel="Время, ч")
+    for ax in axes:
+        ax.grid(alpha=0.3)
+    axes[1].legend()
+    axes[2].legend()
+    fig.savefig(output / "3_6_trajectories.pdf", bbox_inches="tight")

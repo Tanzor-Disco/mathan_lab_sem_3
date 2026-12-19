@@ -11,8 +11,8 @@ DifferenceMethod = Literal["forward", "central"]
 
 
 def get_shifted_points(point: Point, axis: int, step: float) -> Tuple[NDArray, NDArray]:
-    left_point = point.copy()
-    right_point = point.copy()
+    left_point = np.array(point, dtype=float, copy=True)
+    right_point = np.array(point, dtype=float, copy=True)
 
     left_point[axis] -= step
     right_point[axis] += step
