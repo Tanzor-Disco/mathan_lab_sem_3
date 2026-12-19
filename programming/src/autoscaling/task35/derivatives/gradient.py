@@ -7,7 +7,7 @@ from .partial import DifferenceMethod, Function, Point, calculate_partial_deriva
 def calculate_gradient(
     point: Point,
     function: Function,
-    step: float = 1,
+    step: float = 1e-5,
     method: DifferenceMethod = "central",
 ) -> NDArray[np.float64]:
 
