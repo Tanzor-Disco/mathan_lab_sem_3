@@ -23,7 +23,6 @@ def graph_realistic_conditions(show_graph: bool):
         f"({100 * (costs[0] - costs[-1]) / costs[0]:.9f} %)",
         flush=True,
     )
-
     # Проверяем обе настройки на тех же полных сутках с вдвое меньшим dt.
     print(
         "Проверка временного шага: настройка | Φ(dt) | Φ(dt/2) | разность", flush=True
@@ -91,6 +90,7 @@ def graph_realistic_conditions(show_graph: bool):
     axes[2].legend()
     fig.tight_layout()
     fig.savefig(output / "3_6_trajectories.pdf", bbox_inches="tight")
+
     if show_graph:
         plt.show()
     else:
