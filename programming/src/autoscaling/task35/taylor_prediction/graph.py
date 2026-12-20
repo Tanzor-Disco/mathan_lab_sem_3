@@ -3,29 +3,41 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+from ..constants import Constants352
 from .prediction import (
-    RESERVE,
     calculate_accurate_delay,
+    calculate_second_order_prediction,
     calculate_taylor_delay_prediction,
+    calculate_third_order_prediction,
+    max_amount_per_second,
 )
 
+RESERVE = max_amount_per_second - Constants352._lambda.value
 
-def get_taylor_prediciton_errors(order: int = 1):
+
+def get_taylor_prediciton_errors(predict=calculate_taylor_delay_prediction):
+    errors = []
     steps = np.linspace(0.0, RESERVE - 0.1, 500)
-    point = steps[None, :]
-    return steps, np.abs(
-        calculate_accurate_delay(point)
-        - calculate_taylor_delay_prediction(point, order)
-    )
+    for step in steps:
+        point = np.array([step])
+        error = abs(calculate_accurate_delay(point) - predict(point))
+        errors.append(error)
+
+    return steps, np.array(errors)
 
 
 def graph_taylor_prediciton_errors(show_graph: bool):
     fig, ax = plt.subplots(figsize=(7, 3.9), layout="constrained")
     point = np.array([RESERVE / 2])
-    for order in (1, 2, 3):
-        steps, errors = get_taylor_prediciton_errors(order)
+    predictions = (
+        calculate_taylor_delay_prediction,
+        calculate_second_order_prediction,
+        calculate_third_order_prediction,
+    )
+    for order, predict in enumerate(predictions, start=1):
+        steps, errors = get_taylor_prediciton_errors(predict)
         ax.plot(steps, errors * 1000, label=f"Порядок {order}")
-        prediction = calculate_taylor_delay_prediction(point, order)
+        prediction = predict(point)
         error = abs(prediction - calculate_accurate_delay(point))
         print(
             f"3.5.2. h={point[0]:g}, P{order}={prediction*1000:g} мс, ошибка {error*1000:g} мс"

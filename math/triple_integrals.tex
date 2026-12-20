@@ -11,6 +11,16 @@
 Для каждой области выберем координаты с постоянными пределами, вычислим
 интеграл аналитически и проверим точность метода средних прямоугольников.
 
+\newcommand{\tripleHeader}{%
+\toprule
+\multicolumn{2}{c}{Сетка ($h=1/n$)} & \multicolumn{3}{c}{Интеграл} & \multicolumn{3}{c}{Объём}\\
+\cmidrule(r){1-2}\cmidrule(lr){3-5}\cmidrule(l){6-8}
+\coltitle{Разбиений\\$n$} & \coltitle{Шаг\\$h$} &
+\coltitle{Значение\\$I_n$} & \coltitle{Абсолютная\\ошибка $\Delta I$} &
+\coltitle{Относительная\\ошибка $\delta I$} &
+\coltitle{Значение\\$V_n$} & \coltitle{Абсолютная\\ошибка $\Delta V$} &
+\coltitle{Относительная\\ошибка $\delta V$}\\
+\midrule}
 \subsection{Поворот декартовых координат}
 Требуется найти $I_1=\iiint_{\Omega_1}(x^2+y^2+z^2)\,dx\,dy\,dz$, где
 \[
@@ -64,11 +74,11 @@ $g=(f\circ\Psi)|\det D\Psi|$. Складываем вклады всех $n^3$ �
 Шаги сетки равны $(1/n,2/n,3/n)$ по осям $u,v,w$. При $n=8$ первая ячейка
 имеет центр $(1,2,3)/16$ и даёт вклад $(14/256)\cdot(6/512)$.
 
+Для $n=8,16,32,64$ вычисляем интеграл с помощью
+\srcfunc{triple_integrals/solution}{20-L26}{rotation} при $(a,b,c)=(1,2,3)$.
 
-Для $n=8,16,32,64$ вызываем функцию \verb|rotation(1, 2, 3, n)|.
-
-\textbf{Проверка объёма.} Вызов \verb|rotation(1, 2, 3, n, volume=True)|
-заменяет исходную функцию единицей. Геометрическая формула даёт тот же ответ:
+\textbf{Проверка объёма.} При \texttt{volume=True} заменяем подынтегральную
+функцию единицей. Геометрическая формула даёт тот же ответ:
 \[
  V_1=\iiint_{\Omega_1}1\,dx\,dy\,dz
  =\int_0^1\int_0^2\int_0^3 1\,dw\,dv\,du=1\cdot2\cdot3=abc=6.
@@ -79,17 +89,16 @@ $g=(f\circ\Psi)|\det D\Psi|$. Складываем вклады всех $n^3$ �
 после запятой, ненулевые ошибки с шестью значащими цифрами.
 \begin{table}[!ht]
 \centering
-\caption{Параллелепипед. Метод средних прямоугольников, $h=1/n$.}
+\caption{Параллелепипед. Метод средних прямоугольников. Относительные ошибки в долях.}
 \label{tab:ti1}
-\small\setlength{\tabcolsep}{2.7pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
-\hline
-$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccccc@{}}
+\tripleHeader
 8 & $1/8$ & $27{,}8906250000$ & $1{,}09375\cdot10^{-1}$ & $3{,}90625\cdot10^{-3}$ & $6{,}0000000000$ & $0$ & $0$\\
 16 & $1/16$ & $27{,}9726562500$ & $2{,}73438\cdot10^{-2}$ & $9{,}76562\cdot10^{-4}$ & $6{,}0000000000$ & $0$ & $0$\\
 32 & $1/32$ & $27{,}9931640625$ & $6{,}83594\cdot10^{-3}$ & $2{,}44141\cdot10^{-4}$ & $6{,}0000000000$ & $0$ & $0$\\
 64 & $1/64$ & $27{,}9982910156$ & $1{,}70898\cdot10^{-3}$ & $6{,}10352\cdot10^{-5}$ & $6{,}0000000000$ & $0$ & $0$\\
-\hline
+\bottomrule
 \end{tabular*}
 \end{table}
 \begin{figure}[!ht]
@@ -156,8 +165,9 @@ $\sin\theta\ge0$ при $r>0$, поэтому достаточно полови�
 
 \clearpage
 \subsubsection*{Полуцилиндр. Численное решение и проверка}
-Для $n=8,16,32,64$ вызываем \verb|cylinder(3, 2, n)|. Шаги по радиусу,
-углу и высоте и координаты центров ячеек имеют вид
+Для $n=8,16,32,64$ используем функцию
+\srcfunc{triple_integrals/solution}{29-L35}{cylinder} при $R=3$, $H=2$.
+Шаги по радиусу, углу и высоте и координаты центров ячеек имеют вид
 \[
  h_r=\frac3n,\quad h_\theta=\frac{\pi}{n},\quad h_z=\frac2n,\qquad
  r_i=(i+\tfrac12)h_r,\quad \theta_j=(j+\tfrac12)h_\theta,\quad z_k=(k+\tfrac12)h_z.
@@ -168,8 +178,8 @@ $\sin\theta\ge0$ при $r>0$, поэтому достаточно полови�
  I_n=h_rh_\theta h_z\sum_{i,j,k=0}^{n-1}(1+r_i^2+z_k)r_i.
 \]
 
-\textbf{Проверка объёма.} При вызове \verb|cylinder(3, 2, n, volume=True)|
-сохраняем множитель $r$. Получаем половину объёма целого цилиндра:
+\textbf{Проверка объёма.} При \texttt{volume=True} в подынтегральной функции
+остаётся только якобиан $r$. Получаем половину объёма целого цилиндра:
 \[
  V_2=\iiint_{\Omega_2}1\,dx\,dy\,dz
  =\int_0^\pi\int_0^3\int_0^2 r\,dz\,dr\,d\theta
@@ -178,22 +188,21 @@ $\sin\theta\ge0$ при $r>0$, поэтому достаточно полови�
 Сравнение с точными значениями приведено в табл.~\ref{tab:ti2}.
 \begin{table}[!ht]
 \centering
-\caption{Полуцилиндр. Метод средних прямоугольников, $h=1/n$.}
+\caption{Полуцилиндр. Метод средних прямоугольников. Относительные ошибки в долях.}
 \label{tab:ti2}
-\small\setlength{\tabcolsep}{2.7pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
-\hline
-$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccccc@{}}
+\tripleHeader
 8 & $1/8$ & $182{,}7891506845$ & $9{,}94020\cdot10^{-1}$ & $5{,}40865\cdot10^{-3}$ & $28{,}2743338823$ & $0$ & $0$\\
 16 & $1/16$ & $183{,}5346653474$ & $2{,}48505\cdot10^{-1}$ & $1{,}35216\cdot10^{-3}$ & $28{,}2743338823$ & $0$ & $0$\\
 32 & $1/32$ & $183{,}7210440131$ & $6{,}21262\cdot10^{-2}$ & $3{,}38041\cdot10^{-4}$ & $28{,}2743338823$ & $0$ & $0$\\
 64 & $1/64$ & $183{,}7676386795$ & $1{,}55316\cdot10^{-2}$ & $8{,}45102\cdot10^{-5}$ & $28{,}2743338823$ & $0$ & $0$\\
-\hline
+\bottomrule
 \end{tabular*}
 \end{table}
 \begin{figure}[!ht]
 \centering
-\includegraphics[width=.86\linewidth]{figures/triple_2_error.pdf}
+\includegraphics[width=.79\linewidth]{figures/triple_2_error.pdf}
 \caption{Полуцилиндр. Зависимость $\Delta I$ от $h$ в логарифмических шкалах.}
 \label{fig:tie2}
 \end{figure}
@@ -263,8 +272,9 @@ $\sin^2\theta+\cos^2\theta=1$, находим
 
 \clearpage
 \subsubsection*{Полушар. Численное решение и проверка}
-Вызов \verb|hemisphere(3, n)| вычисляет интеграл методом средних
-прямоугольников для $n=8,16,32,64$. Для каждой сетки берём шаги
+В функции \srcfunc{triple_integrals/solution}{38-L45}{hemisphere}
+вычисляем интеграл методом средних прямоугольников при $R=3$
+и $n=8,16,32,64$. Для каждой сетки берём шаги
 \[
  h_r=\frac3n,\qquad h_\theta=\frac{2\pi}{n},\qquad h_\varphi=\frac{\pi}{2n}.
 \]
@@ -274,8 +284,8 @@ $\sin^2\theta+\cos^2\theta=1$, находим
  I_n=h_rh_\theta h_\varphi\sum_{i,j,k=0}^{n-1}
  r_i^4\cos^2\varphi_k\sin\varphi_k.
 \]
-\textbf{Проверка объёма.} Вызов \verb|hemisphere(3, n, volume=True)|
-вычисляет сумму для функции $r^2\sin\varphi$. Сравним с геометрическим объёмом:
+\textbf{Проверка объёма.} При \texttt{volume=True} суммируем значения
+якобиана $r^2\sin\varphi$. Сравним результат с геометрическим объёмом:
 \[
 \begin{aligned}
  V_3&=\iiint_{\Omega_3}1\,dx\,dy\,dz
@@ -287,17 +297,16 @@ $\sin^2\theta+\cos^2\theta=1$, находим
 В табл.~\ref{tab:ti3} приведены результаты обеих серий вычислений.
 \begin{table}[!ht]
 \centering
-\caption{Полушар. Метод средних прямоугольников, $h=1/n$.}
+\caption{Полушар. Метод средних прямоугольников. Относительные ошибки в долях.}
 \label{tab:ti3}
-\small\setlength{\tabcolsep}{2.7pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}
-\hline
-$n$ & $h$ & $I_n$ & $\Delta I$ & $\delta I$ & $V_n$ & $\Delta V$ & $\delta V$\\\hline
+\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}cccccccc@{}}
+\tripleHeader
 8 & $1/8$ & $100{,}9538709594$ & $8{,}33731\cdot10^{-1}$ & $8{,}19089\cdot10^{-3}$ & $56{,}4183602433$ & $1{,}30308\cdot10^{-1}$ & $2{,}30434\cdot10^{-3}$\\
 16 & $1/16$ & $101{,}5789630205$ & $2{,}08639\cdot10^{-1}$ & $2{,}04975\cdot10^{-3}$ & $56{,}5161383336$ & $3{,}25294\cdot10^{-2}$ & $5{,}75247\cdot10^{-4}$\\
 32 & $1/32$ & $101{,}7354293649$ & $5{,}21726\cdot10^{-2}$ & $5{,}12564\cdot10^{-4}$ & $56{,}5405383692$ & $8{,}12940\cdot10^{-3}$ & $1{,}43759\cdot10^{-4}$\\
 64 & $1/64$ & $101{,}7745580192$ & $1{,}30440\cdot10^{-2}$ & $1{,}28149\cdot10^{-4}$ & $56{,}5466356009$ & $2{,}03216\cdot10^{-3}$ & $3{,}59365\cdot10^{-5}$\\
-\hline
+\bottomrule
 \end{tabular*}
 \end{table}
 \begin{figure}[!ht]
@@ -316,17 +325,19 @@ $1{,}99857$, $1{,}99964$ и $1{,}99991$. Это согласуется с нак
 
 \clearpage
 \subsubsection*{Проверка реализации раздела 2}
-При контрольном запуске из каталога \verb|programming/| можно
-запустить \verb|python -m src.main| и выбрать пункт \verb|2|. Прямая команда
-для запуска только этого раздела:
-\begin{center}
-\verb|python -m src.triple_integrals.experiments|
-\end{center}
-В модуле \verb|solution.py| функция \verb|midpoint| вычисляет сумму
-значений в центрах ячеек и умножает её на объём ячейки в новых координатах.
-В модуле \verb|experiments.py| функция \verb|run_section_2()| задаёт параметры
-варианта и запускает три серии опытов. Для каждой задачи программа печатает
-таблицу и сохраняет в каталоге \verb|figures/| рисунок области и график ошибки.
+Из каталога \texttt{programming/} запускаем \texttt{python -m src.main}
+и выбираем пункт \texttt{2}. Вызов
+\srcfunc{triple_integrals/experiments}{195-L202}{run_section_2()}
+запускает расчёты для трёх областей.
+
+В функции \srcfunc{triple_integrals/experiments}{174-L192}{experiment}
+на каждой сетке выполняем два расчёта.
+Вызов \mbox{\texttt{method(*params, n)}} даёт приближение интеграла.
+Для вычисления объёма передаём дополнительный аргумент \texttt{volume=True}.
+Здесь \texttt{method} задаёт способ расчёта для выбранной области,
+а \texttt{params} содержит её размеры. Во всех трёх случаях
+\srcfunc{triple_integrals/solution}{8-L17}{midpoint} умножает сумму значений
+в центрах ячеек на объём ячейки в новых координатах.
 
 \textbf{Что проверяем.} В каждой задаче сравниваем с точным ответом
 как основной интеграл, так и интеграл от единицы. В табл.~\ref{tab:ticheck}
@@ -334,19 +345,19 @@ $1{,}99857$, $1{,}99964$ и $1{,}99991$. Это согласуется с нак
 Все шесть проверок выполняются за один запуск.
 \begin{table}[!ht]
 \centering
-\caption{Результаты проверки при $n=64$. Команда запускается из \texttt{programming/}.}
+\caption{Проверка интегралов и объёмов при $n=64$. Приведены абсолютные ошибки.}
 \label{tab:ticheck}
 \small
 \renewcommand{\arraystretch}{1.55}
 \begin{tabular}{@{}llll@{}}
-\hline
-Задача & Команда запуска & Проверяемая величина & Результат проверки\\\hline
-2.1 & \verb|python -m src.main|, 2 & $I_1=28$ & $\Delta I=1{,}70898\cdot10^{-3}$\\
-2.1 & \verb|python -m src.main|, 2 & $V_1=6$ & $\Delta V=0$\\
-2.2 & \verb|python -m src.main|, 2 & $I_2=117\pi/2$ & $\Delta I=1{,}55316\cdot10^{-2}$\\
-2.2 & \verb|python -m src.main|, 2 & $V_2=9\pi$ & $\Delta V=0$\\
-2.3 & \verb|python -m src.main|, 2 & $I_3=162\pi/5$ & $\Delta I=1{,}30440\cdot10^{-2}$\\
-2.3 & \verb|python -m src.main|, 2 & $V_3=18\pi$ & $\Delta V=2{,}03216\cdot10^{-3}$\\\hline
+\toprule
+\coltitle{Задача} & \coltitle{Команда запуска} & \coltitle{Проверяемая величина} & \coltitle{Результат проверки}\\\midrule
+2.1 & \verb|python -m src.main|, 2 & Интеграл $I_1=28$ & $\Delta I=1{,}70898\cdot10^{-3}$\\
+2.1 & \verb|python -m src.main|, 2 & Объём $V_1=6$ & $\Delta V=0$\\
+2.2 & \verb|python -m src.main|, 2 & Интеграл $I_2=117\pi/2$ & $\Delta I=1{,}55316\cdot10^{-2}$\\
+2.2 & \verb|python -m src.main|, 2 & Объём $V_2=9\pi$ & $\Delta V=0$\\
+2.3 & \verb|python -m src.main|, 2 & Интеграл $I_3=162\pi/5$ & $\Delta I=1{,}30440\cdot10^{-2}$\\
+2.3 & \verb|python -m src.main|, 2 & Объём $V_3=18\pi$ & $\Delta V=2{,}03216\cdot10^{-3}$\\\bottomrule
 \end{tabular}
 \end{table}
 

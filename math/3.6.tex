@@ -24,7 +24,8 @@ $k_*=32{,}332948$ с$^{-1}$. Во всех прогонах на $[-\tau,0]$ с�
  c(t)=\frac{2000}{250u_0^*}\approx10{,}309401077.
 \]
 На сетке с шагом $\Delta t=0{,}002$ с выполняем $M=43\,200\,000$
-явных шагов Эйлера. Для регулятора берём загрузку на пять шагов раньше.
+явных шагов Эйлера. В функции \srcfunc{autoscaling/task36/simulation}{47-L111}{_run_euler_simulation}
+для регулятора берём загрузку на пять шагов раньше.
 При нецелом отношении $\tau/\Delta t=m+\theta$, $0\le\theta<1$,
 используем $(1-\theta)u_{n-m}+\theta u_{n-m-1}$.
 До нулевого узла значения берём из истории. Отклоняем траектории
@@ -38,7 +39,8 @@ $k_*=32{,}332948$ с$^{-1}$. Во всех прогонах на $[-\tau,0]$ с�
  \overline\Phi(\beta)\approx\frac{\Delta t}{P}
  \left(\frac{L_0}2+\sum_{n=1}^{M-1}L_n+\frac{L_M}2\right).
 \]
-Для центральных разностей выполняем четыре дополнительных суточных прогона:
+В функции \srcfunc{autoscaling/task36/optimization}{13-L22}{calculate_gradient}
+для центральных разностей выполняем четыре дополнительных суточных прогона.
 \[
  g_i=\frac{\overline\Phi(\beta+\varepsilon_i e_i)
               -\overline\Phi(\beta-\varepsilon_i e_i)}{2\varepsilon_i},
@@ -58,23 +60,25 @@ $\|Sg\|_2<10^{-6}$, предел числа итераций равен 100.
 
 \clearpage
 \subsubsection*{Результаты настройки}
-Функция \texttt{gradient\_descent} из модуля \texttt{task36.optimization}
-сохраняет последовательность настроек и соответствующих средних затрат.
-Для проверки обеих крайних точек повторяем расчёт с шагом 0,001 с.
-\begin{lstlisting}[language=Python]
-history, costs = gradient_descent(verbose=True)
-for point in (history[0], history[-1]):
-    refined = calculate_mean_cost(point, time_delta=0.001)
-\end{lstlisting}
+Вызов \srcfunc{autoscaling/task36/optimization}{25-L65}{gradient_descent(verbose=True)}
+возвращает настройки и средние затраты на каждой итерации.
+Для исходной и найденной точек повторно вызываем
+\srcfunc{autoscaling/task36/simulation}{161-L166}{calculate_mean_cost}
+с вдвое меньшим шагом $\Delta t=0{,}001$ с.
+
 \begin{table}[!ht]\centering\small
-\caption{Средние затраты за секунду на двух сетках для одних и тех же настроек.}\label{tab:day}
-\begin{tabular}{@{}lrrrr@{}}
+\caption{Настройки регулятора и средние затраты за сутки при двух шагах интегрирования.}\label{tab:day}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
 \toprule
-Настройки & $u_0$ & $k$, с$^{-1}$ & $\overline\Phi$ при 2 мс & $\overline\Phi$ при 1 мс\\\midrule
+\coltitle{Настройки} & \coltitle{Целевая\\загрузка\\$u_0$, доли} &
+\coltitle{Агрессивность\\регулятора\\$k$, с$^{-1}$} &
+\coltitle{Средние затраты\\при шаге 2 мс\\$\overline\Phi$, усл. ед./с} &
+\coltitle{Средние затраты\\при шаге 1 мс\\$\overline\Phi$, усл. ед./с}\\\midrule
 Исходные & 0,775990762 & 32,332948 & 37,963819676320 & 37,963818419957\\
 После спуска & 0,776291488 & 67,610646 & 37,963790096404 & 37,963788624703\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 Для линий уровня строим сетку $15\times15$ по диапазону траектории
 с отступами $0{,}0003$ по $u_0$ и $8$ с$^{-1}$ по $k$. В каждом узле
@@ -95,9 +99,10 @@ for point in (history[0], history[-1]):
 трафика очередь успевает вырасти до того, как регулятор добавит реплики.
 Для потока и ресурса на рис.~\ref{fig:day} показываем сутки с интервалом
 одна секунда. Для очереди показываем первые полсекунды после скачка и
-40 мс перед ним с интервалом 20 мс. Вызов
-\texttt{run\_euler\_simulation(*point, sample\_interval=0.02)}
-задаёт частоту сохранения точек. Шаг интегрирования остаётся равным 2 мс.
+40 мс перед ним с интервалом 20 мс. При вызове
+\srcfunc{autoscaling/task36/simulation}{114-L158}{run_euler_simulation}
+параметр \texttt{sample\_interval=0.02} задаёт интервал между сохранёнными
+отсчётами. Шаг интегрирования остаётся равным 2 мс.
 \pic{.86}{3_6_trajectories.pdf}{Вверху и внизу время отсчитывается от начала суток, в центре от начала всплеска.}{fig:day}
 При исходных настройках наибольшее сохранённое значение очереди
 в показанном окне равно 23,07 запроса, после спуска 17,32. Это максимумы

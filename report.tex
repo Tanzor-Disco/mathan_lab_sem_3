@@ -14,6 +14,10 @@
 \definecolor{accent}{HTML}{006D70}
 \definecolor{pale}{HTML}{EFF5F6}
 \usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+% Ссылки на реализацию в версии, по которой выполнены расчёты.
+\newcommand{\srcfunc}[4][0b87a2f5f4433ee1ba5dbcbb05d7d4b091746a68]{%
+  \href{https://github.com/Tanzor-Disco/mathan_lab_sem_3/blob/#1/programming/src/#2.py\#L#3}%
+       {\textcolor{accent}{\texttt{\detokenize{#4}}}}}
 \hypersetup{pdftitle={Математический анализ. Кратные интегралы и оптимизация динамической системы. Вариант 8}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
@@ -33,6 +37,8 @@
 \titlespacing*{\paragraph}{0pt}{7pt}{2pt}
 \captionsetup{font=small,labelfont={bf,color=accent},labelsep=period,skip=5pt}
 \captionsetup[table]{position=top}
+\newcommand{\coltitle}[1]{%
+  \textcolor{ink}{\renewcommand{\arraystretch}{1.02}\begin{tabular}[b]{@{}c@{}}#1\end{tabular}}}
 \lstset{basicstyle=\small\ttfamily,breaklines=true,columns=fullflexible,
   keepspaces=true,showstringspaces=false,backgroundcolor=\color{pale},
   frame=single,rulecolor=\color{pale},framesep=4pt,xleftmargin=5pt,xrightmargin=5pt,
@@ -85,16 +91,17 @@
 \subsection*{Исходные данные}
 Параметры варианта 8 из приложений А и Б приведены в табл.~\ref{tab:params}.
 Буквы $a,b,c$ в геометрических задачах и в модели сервиса имеют разный смысл.
-\begin{table}[!ht]\centering
+\begin{table}[!ht]\centering\small
+\renewcommand{\arraystretch}{1.08}
 \caption{Параметры расчётов}\label{tab:params}
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-Задача & Значения\\\midrule
-Области интегрирования & $a=1$, $b=2$, $c=3$, $\alpha=-\pi/3$, $R=3$, $H=2$\\
-Рабочая точка & $\lambda=2000$ запросов/с, $\mu=250$ запросов/с на реплику, $c=9$ реплик\\
-Изменения нагрузки & $\Delta\lambda=120$ запросов/с, $\Delta c=0{,}4$ реплики, $\delta=0{,}02$\\
-Затраты и доход & $a=3$, $b=2$, $p=0{,}02$\\
-Второе звено и общий ресурс & $\mu_2=300$ запросов/с на реплику, $N=17$ реплик\\
+\coltitle{Группа параметров} & \coltitle{Величины и значения для варианта 8}\\\midrule
+Области интегрирования & Длины $a=1$, $b=2$, $c=3$, угол поворота $\alpha=-\pi/3$ рад, радиус $R=3$, высота $H=2$\\
+Рабочая точка & Трафик $\lambda=2000$ запросов/с, производительность $\mu=250$ запросов/с на реплику, ресурс $c=9$ реплик\\
+Изменения нагрузки & Прирост трафика $\Delta\lambda=120$ запросов/с и ресурса $\Delta c=0{,}4$ реплики, норма относительных изменений $\delta=0{,}02$\\
+Затраты и доход & Стоимость реплики $a=3$ усл. ед./с, штраф за ожидающий запрос $b=2$ усл. ед./с, доход $p=0{,}02$ усл. ед. за обработанный запрос\\
+Второе звено & Производительность $\mu_2=300$ запросов/с на реплику, всего $N=17$ реплик\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -119,6 +126,8 @@ NumPy 2.5.5, Matplotlib 3.11.2 и Numba 0.68.1. Для разделов 1 и 2 �
 зависимостей запускаем \texttt{python -m src.main} и вводим \texttt{all}.
 Для отдельных разделов предусмотрены команды \texttt{1}, \texttt{2},
 \texttt{3.5} и \texttt{3.6}. Время в расчётах измеряем в секундах.
+Названия функций, выделенные \textcolor{accent}{бирюзовым цветом}, ведут
+к соответствующим строкам исходного кода на GitHub.
 \clearpage
 \input{math/double_integrals}
 \input{math/triple_integrals}
