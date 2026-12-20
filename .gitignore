@@ -16,3 +16,6 @@ __pycache__/
 *.toc
 
 .DS_Store
+
+# Local submission package
+/submission.zip
