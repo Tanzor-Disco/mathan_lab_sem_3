@@ -5,35 +5,35 @@
 $M$ и $T$ означают методы средних прямоугольников и трапеций.
 Для раздела 2 в каждой строке приведены ошибки интеграла и объёма.
 \begin{table}[!ht]\centering
-\caption{Проверки для варианта 8. Все ошибки вычислены до округления.}\label{tab:checks}
+\caption{Вариант 8. Абсолютные ($\Delta$) и относительные ($\delta$) ошибки до округления.}\label{tab:checks}
 \small
 \renewcommand{\arraystretch}{1.35}
 \setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}p{4.25cm} >{\raggedright\arraybackslash}X@{}}
 \toprule
-Задача & Команда запуска & Проверяемая величина & Результат проверки\\\midrule
-1 & \texttt{python -m src.main}, 1 & $I_1=13/3$ &
-$\Delta_M=2{,}035\cdot10^{-4}$, $\Delta_T=4{,}069\cdot10^{-4}$\\
-1 & \texttt{python -m src.main}, 1 & $I_2=1$ &
-$\Delta_M=\Delta_T=0$ на всех пяти сетках\\\midrule
-2.1 & \texttt{python -m src.main}, 2 & $I_1=28$, $V_1=6$ &
+\coltitle{Задача} & \coltitle{Команда запуска} & \coltitle{Проверяемая величина} & \coltitle{Результат проверки}\\\midrule
+1 & \texttt{python -m src.main}, 1 & Интеграл $I_1=13/3$ &
+Прямоугольники $\Delta_M=2{,}035\cdot10^{-4}$, трапеции $\Delta_T=4{,}069\cdot10^{-4}$\\
+1 & \texttt{python -m src.main}, 1 & Интеграл $I_2=1$ &
+Оба метода дали нулевую ошибку на всех пяти сетках\\\midrule
+2.1 & \texttt{python -m src.main}, 2 & Интеграл $I_1=28$, объём $V_1=6$ &
 $\Delta I=1{,}709\cdot10^{-3}$, $\Delta V=0$\\
-2.2 & \texttt{python -m src.main}, 2 & $I_2=117\pi/2$, $V_2=9\pi$ &
+2.2 & \texttt{python -m src.main}, 2 & Интеграл $I_2=117\pi/2$, объём $V_2=9\pi$ &
 $\Delta I=1{,}553\cdot10^{-2}$, $\Delta V=0$\\
-2.3 & \texttt{python -m src.main}, 2 & $I_3=162\pi/5$, $V_3=18\pi$ &
+2.3 & \texttt{python -m src.main}, 2 & Интеграл $I_3=162\pi/5$, объём $V_3=18\pi$ &
 $\Delta I=1{,}304\cdot10^{-2}$, $\Delta V=2{,}032\cdot10^{-3}$\\\midrule
-3.5.1 & \texttt{python -m src.main}, 3.5 & $T_\lambda=1{,}6\cdot10^{-5}$ &
-Минимальные ошибки $1{,}168\cdot10^{-13}$ и $1{,}861\cdot10^{-16}$\\
-3.5.2 & \texttt{python -m src.main}, 3.5 & $T(125)=8$ мс при $h=125$ &
-Ошибки порядков 1, 2, 3 равны 2, 1 и 0,5 мс\\
+3.5.1 & \texttt{python -m src.main}, 3.5 & Производная $T_\lambda=1{,}6\cdot10^{-5}$ с$^2$/запрос &
+Ошибка правой разности $1{,}168\cdot10^{-13}$, центральной $1{,}861\cdot10^{-16}$ с$^2$/запрос\\
+3.5.2 & \texttt{python -m src.main}, 3.5 & Задержка $T(125)=8$ мс &
+Ошибки прогнозов Тейлора 1-го, 2-го и 3-го порядков равны 2, 1 и 0,5 мс\\
 3.5.3 & \texttt{python -m src.main}, 3.5 & Граница Эйлера $0{,}012822021129$ с &
 $\Delta=2{,}14\cdot10^{-11}$ с, $\delta=1{,}67\cdot10^{-9}$\\
 3.5.4 & \texttt{python -m src.main}, 3.5 & Пороги $k_*$ при трёх загрузках &
 Отклонения 3,5\%, 3,5\% и 9,5\% за 1 с\\
-3.5.5 & \texttt{python -m src.main}, 3.5 & Минимум $\Phi^*\approx70{,}505517$ &
-Оба шага дали $\Delta_c<3{,}3\cdot10^{-9}$ и $\|\nabla\Phi\|_2\le10^{-8}$\\\midrule
+3.5.5 & \texttt{python -m src.main}, 3.5 & Минимум затрат $\Phi^*\approx70{,}505517$ усл. ед./с &
+Оба шага дали $\Delta_c<3{,}3\cdot10^{-9}$ реплики и $\|\nabla\Phi\|_2\le10^{-8}$\\\midrule
 3.6 & \texttt{python -m src.main}, 3.6 & Выигрыш при уточнении сетки &
-На обеих сетках снижение средних затрат больше $2{,}95\cdot10^{-5}$\\
+На обеих сетках снижение средних затрат больше $2{,}95\cdot10^{-5}$ усл. ед./с\\
 \bottomrule
 \end{tabularx}
 \end{table}

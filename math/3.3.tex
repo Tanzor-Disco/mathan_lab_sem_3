@@ -45,14 +45,19 @@ k>k_*=\frac{A}{4}.
 
 \begin{table}[!ht]\centering
 \caption{Равновесие и порог затухающих колебаний при трёх загрузках.}\label{tab:load}
-\renewcommand{\arraystretch}{1.45}
-\begin{tabular}{c|c|c|c|c}
-$u_0$ & $q^*=\dfrac{u_0}{1-u_0}$ & $c^*=\dfrac{\lambda}{\mu u_0}$
-& $A=\dfrac{\lambda(1-u_0)^2}{u_0}$ & $k_*=A/4$\\\hline
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+\coltitle{Целевая загрузка\\$u_0$, доли} &
+\coltitle{Очередь\\$q^*$, запросов} &
+\coltitle{Ресурс\\$c^*$, реплик} &
+\coltitle{Коэффициент модели\\$A=-J_{11}$, с$^{-1}$} &
+\coltitle{Порог колебаний\\$k_*$, с$^{-1}$}\\\midrule
 0.6 & 1.5 & $\approx13.33$ & $\approx533.33$ & $\approx133.33$\\
 0.75 & 3 & $\approx10.67$ & $\approx166.67$ & $\approx41.67$\\
-0.9 & 9 & $\approx8.89$ & $\approx22.22$ & $\approx5.56$
-\end{tabular}
+0.9 & 9 & $\approx8.89$ & $\approx22.22$ & $\approx5.56$\\
+\bottomrule
+\end{tabular*}
 \end{table}
 
 При $u_0\to1$: $A\to0$, $k_*\to0$ — порог колебательного режима уменьшается, система становится склонной к колебаниям при всё меньшей агрессивности регулятора.

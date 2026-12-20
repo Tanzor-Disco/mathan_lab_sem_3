@@ -106,19 +106,16 @@ $S_3=10{,}75$, $S_4=13{,}5$. Учитываем крайние веса по $x$
 \]
 
 \subsubsection*{Программная проверка}
-Квадратуры реализованы в \texttt{solution\_1.py}. Следующий фрагмент
-вычисляет оба приближения на каждой из пяти сеток.
-\begin{lstlisting}[language=Python,basicstyle=\small\ttfamily,breaklines=true]
-from src.double_integrals.solution_1 import (
-    section_1_midpoint, section_1_trapezoid
-)
-from src.double_integrals.experiments_1 import section_1_rectangle
-
-for n in (4, 8, 16, 32, 64):
-    m = section_1_midpoint(section_1_rectangle, 1, 2, n)
-    t = section_1_trapezoid(section_1_rectangle, 1, 2, n)
-    print(n, m, t)
-\end{lstlisting}
+Для прямоугольника передаём в
+\srcfunc{double_integrals/experiments_1}{83-L182}{section_1_experiment}
+функцию \srcfunc{double_integrals/experiments_1}{16-L19}{section_1_rectangle}
+и длины сторон $a=1$, $b=2$. Для каждого $n=4,8,16,32,64$ вычисляем
+оба приближения вызовом \mbox{\texttt{method(f, a, b, n)}}.
+В качестве \texttt{method} поочерёдно используем
+\srcfunc{double_integrals/solution_1}{4-L17}{section_1_midpoint}
+для метода средних прямоугольников и
+\srcfunc{double_integrals/solution_1}{20-L39}{section_1_trapezoid}
+для метода трапеций.
 При $n=4$ программа вернула $4{,}28125$ и $4{,}4375$.
 Оба результата совпали с ручным расчётом. На этой сетке $M_4<13/3<T_4$.
 Сравнение на всех сетках приведено в таблице~\ref{tab:di-rect}.
@@ -169,17 +166,11 @@ for n in (4, 8, 16, 32, 64):
  M_4=\frac{1{,}75+1{,}25+0{,}75+0{,}25}{4}=1,\qquad
  T_4=\frac{2/2+1{,}5+1+0{,}5+0/2}{4}=1.
 \]
-В программе обе двумерные квадратуры применяем непосредственно к $g$.
-\begin{lstlisting}[language=Python,basicstyle=\small\ttfamily,breaklines=true]
-from src.double_integrals.solution_1 import (
-    section_1_midpoint, section_1_trapezoid
-)
-from src.double_integrals.experiments_1 import section_1_transformed as g
-
-for n in (4, 8, 16, 32, 64):
-    print(n, section_1_midpoint(g, 1, 1, n),
-          section_1_trapezoid(g, 1, 1, n))
-\end{lstlisting}
+В функции \srcfunc{double_integrals/experiments_1}{22-L33}{section_1_transformed}
+вычисляем $g(\xi,\eta)$ с учётом якобиана. Применяем к ней те же две
+квадратуры на единичном квадрате, поэтому при вызове
+\srcfunc{double_integrals/experiments_1}{83-L182}{section_1_experiment}
+обе длины сторон берём равными единице.
 Результаты обеих квадратур приведены в таблице~\ref{tab:di-tri}.
 
 \clearpage
@@ -204,30 +195,36 @@ for n in (4, 8, 16, 32, 64):
 Значения $I_n$ приведены с десятью знаками после запятой, ненулевые ошибки – с четырьмя значащими цифрами. Относительные ошибки указаны в долях единицы.
 Для $D_1$ берём $h=\max(h_x,h_y)=2/n$, после замены для $D_2$ имеем $h=1/n$.
 
+\newcommand{\doubleHeader}{%
+ \toprule
+ \coltitle{Метод} & \coltitle{Число\\разбиений\\$n$} & \coltitle{Шаг\\сетки\\$h$} &
+ \coltitle{Значение\\интеграла\\$I_n$} &
+ \coltitle{Абсолютная\\ошибка\\$\Delta_n$} &
+ \coltitle{Относительная\\ошибка\\$\delta_n$, доли} &
+ \coltitle{Отношение\\ошибок\\$R_n$}\\
+ \midrule}
 \begin{table}[!ht]
  \centering
- \caption{Прямоугольник, $I_1=13/3$}
+ \caption{Прямоугольник. Точное значение $I_1=13/3$, шаг $h=2/n$.}
  \label{tab:di-rect}
  \small
- \setlength{\tabcolsep}{5pt}
+ \setlength{\tabcolsep}{3pt}
  \renewcommand{\arraystretch}{1.08}
- \begin{tabular}{lrrrrrr}
- \hline
- Метод & $n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$ & $R_n$ \\
- \hline
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+ \doubleHeader
  Прямоугольники & 4 & 0,500000 & 4,2812500000 & $5{,}208\cdot10^{-2}$ & $1{,}202\cdot10^{-2}$ & – \\
   & 8 & 0,250000 & 4,3203125000 & $1{,}302\cdot10^{-2}$ & $3{,}005\cdot10^{-3}$ & 4,000 \\
   & 16 & 0,125000 & 4,3300781250 & $3{,}255\cdot10^{-3}$ & $7{,}512\cdot10^{-4}$ & 4,000 \\
   & 32 & 0,062500 & 4,3325195312 & $8{,}138\cdot10^{-4}$ & $1{,}878\cdot10^{-4}$ & 4,000 \\
   & 64 & 0,031250 & 4,3331298828 & $2{,}035\cdot10^{-4}$ & $4{,}695\cdot10^{-5}$ & 4,000 \\
- \hline
+ \midrule
  Трапеции & 4 & 0,500000 & 4,4375000000 & $1{,}042\cdot10^{-1}$ & $2{,}404\cdot10^{-2}$ & – \\
   & 8 & 0,250000 & 4,3593750000 & $2{,}604\cdot10^{-2}$ & $6{,}010\cdot10^{-3}$ & 4,000 \\
   & 16 & 0,125000 & 4,3398437500 & $6{,}510\cdot10^{-3}$ & $1{,}502\cdot10^{-3}$ & 4,000 \\
   & 32 & 0,062500 & 4,3349609375 & $1{,}628\cdot10^{-3}$ & $3{,}756\cdot10^{-4}$ & 4,000 \\
   & 64 & 0,031250 & 4,3337402344 & $4{,}069\cdot10^{-4}$ & $9{,}390\cdot10^{-5}$ & 4,000 \\
- \hline
- \end{tabular}
+ \bottomrule
+ \end{tabular*}
 \end{table}
 
 Для метода средних прямоугольников на первых двух сетках получаем
@@ -263,28 +260,26 @@ for n in (4, 8, 16, 32, 64):
 \subsubsection*{Погрешность на треугольнике}
 \begin{table}[!ht]
  \centering
- \caption{Треугольник после замены переменных, $I_2=1$}
+ \caption{Треугольник после замены переменных. Точное значение $I_2=1$, шаг $h=1/n$.}
  \label{tab:di-tri}
  \small
- \setlength{\tabcolsep}{5pt}
+ \setlength{\tabcolsep}{3pt}
  \renewcommand{\arraystretch}{1.08}
- \begin{tabular}{lrrrrrr}
- \hline
- Метод & $n$ & $h$ & $I_n$ & $\Delta_n$ & $\delta_n$ & $R_n$ \\
- \hline
+ \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+ \doubleHeader
  Прямоугольники & 4 & 0,250000 & 1,0000000000 & 0 & 0 & – \\
   & 8 & 0,125000 & 1,0000000000 & 0 & 0 & – \\
   & 16 & 0,062500 & 1,0000000000 & 0 & 0 & – \\
   & 32 & 0,031250 & 1,0000000000 & 0 & 0 & – \\
   & 64 & 0,015625 & 1,0000000000 & 0 & 0 & – \\
- \hline
+ \midrule
  Трапеции & 4 & 0,250000 & 1,0000000000 & 0 & 0 & – \\
   & 8 & 0,125000 & 1,0000000000 & 0 & 0 & – \\
   & 16 & 0,062500 & 1,0000000000 & 0 & 0 & – \\
   & 32 & 0,031250 & 1,0000000000 & 0 & 0 & – \\
   & 64 & 0,015625 & 1,0000000000 & 0 & 0 & – \\
- \hline
- \end{tabular}
+ \bottomrule
+ \end{tabular*}
 \end{table}
 В таблице~\ref{tab:di-rect} для $n=4$ стоит прочерк, поскольку предыдущей сетки нет. Для второго интеграла при всех остальных $n$ отношение $R_n$ имеет вид $0/0$. В этих случаях в таблицах стоит прочерк.
 
@@ -298,8 +293,7 @@ for n in (4, 8, 16, 32, 64):
 
 Для варианта 8 функция $g$ линейна по $\eta$, а после интегрирования по $\eta$ остаётся линейная функция $2(1-\xi)$. Обе квадратуры точны на каждом этапе. Поэтому уже на сетке $4\times4$ получаем $I_2=1$, и дальнейшее уточнение сетки сохраняет нулевую ошибку.
 
-Для воспроизведения таблиц и рисунков из папки \texttt{programming} выполняем
-\begin{lstlisting}[basicstyle=\small\ttfamily,breaklines=true]
-python -c "import src.double_integrals as di; di.run_section_1()"
-\end{lstlisting}
+При выборе пункта \texttt{1} в меню программы вызов
+\srcfunc{double_integrals/experiments_1}{185-L212}{run_section_1()}
+выводит таблицы и сохраняет рисунки для обеих областей.
 \clearpage
